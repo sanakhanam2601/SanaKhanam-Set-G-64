@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CertiTrack | Digital Certificate Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <a href="#" class="brand">
+
+            <span class="brand-icon">🎓</span>
+
+            <span>
+                <strong>CertiTrack</strong>
+                <small>CERTIFICATE MANAGEMENT</small>
+            </span>
+
+        </a>
+
+
+        <div class="side-caption">WORKSPACE</div>
+
+        <a href="#dashboard" class="nav-item active">
+            🏠 Dashboard
+        </a>
+
+        <a href="#certificates" class="nav-item">
+            📜 Certificates
+        </a>
+
+
+        <div class="sidebar-promo">
+
+            <div class="promo-icon">🏆</div>
+
+            <strong>Celebrate achievements!</strong>
+
+            <p>
+                Manage student certificates, course records and academic achievements in one place.
+            </p>
+
+        </div>
+
+
+        <div class="side-footer">
+            CERTITRACK <span>✦</span> ADMIN
+            <br>
+            <small>Spring Boot + MySQL</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <!-- HEADER -->
+
+        <header class="header" id="dashboard">
+
+            <div>
+
+                <div class="breadcrumb">
+                    WORKSPACE / OVERVIEW
+                </div>
+
+                <h1>Certificate Dashboard</h1>
+
+                <p class="subheading">
+                    Organise, issue and manage digital certificates effortlessly.
+                </p>
+
+            </div>
+
+
+            <div class="header-actions">
+
+                <div class="api-status">
+
+                    <i id="statusDot" class="status-dot pending"></i>
+
+                    <span id="statusText">Connecting...</span>
+
+                </div>
+
+
+                <button class="button primary" id="addBtn">
+                    ＋ Issue Certificate
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- STATISTICS -->
+
+        <section class="stats-grid">
+
+            <article class="stat-card stat-feature">
+
+                <div class="stat-label">
+                    Total certificates
+                    <span class="stat-symbol">📜</span>
+                </div>
+
+                <div class="stat-number" id="totalCertificates">0</div>
+
+                <div class="stat-note">
+                    Certificates in database
+                </div>
+
+            </article>
+
+
+            <article class="stat-card">
+
+                <div class="stat-label">
+                    Unique students
+                    <span class="stat-symbol blue">👨‍🎓</span>
+                </div>
+
+                <div class="stat-number" id="totalStudents">0</div>
+
+                <div class="stat-note">
+                    Students with certificates
+                </div>
+
+            </article>
+
+
+            <article class="stat-card">
+
+                <div class="stat-label">
+                    Course certificates
+                    <span class="stat-symbol green">📚</span>
+                </div>
+
+                <div class="stat-number" id="courseCertificates">0</div>
+
+                <div class="stat-note">
+                    Certificates by course
+                </div>
+
+            </article>
+
+
+            <article class="stat-card">
+
+                <div class="stat-label">
+                    Latest issue date
+                    <span class="stat-symbol gold">🏅</span>
+                </div>
+
+                <div class="stat-number date-stat" id="latestDate">—</div>
+
+                <div class="stat-note">
+                    Most recent certificate
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- WELCOME BANNER -->
+
+        <section class="welcome-banner">
+
+            <div>
+
+                <div class="banner-kicker">
+                    RECOGNISE · REWARD · RECORD
+                </div>
+
+                <h2>Every achievement deserves recognition! ✨</h2>
+
+                <p>
+                    Create and manage student certificates with a simple and organised dashboard.
+                </p>
+
+            </div>
+
+            <div class="banner-emoji">
+                🎓 🏆 📜
+            </div>
+
+        </section>
+
+
+        <!-- CERTIFICATE COLLECTION -->
+
+        <section class="panel" id="certificates">
+
+            <div class="panel-heading">
+
+                <div>
+
+                    <div class="section-kicker">
+                        CERTIFICATE MANAGEMENT
+                    </div>
+
+                    <h2>Digital Certificate Collection</h2>
+
+                    <p class="panel-sub">
+                        All certificates stored in your database.
+                    </p>
+
+                </div>
+
+
+                <button class="button soft" id="refreshBtn">
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTER -->
+
+            <div class="toolbar">
+
+                <label class="search">
+
+                    <span>⌕</span>
+
+                    <input
+                        type="search"
+                        id="searchInput"
+                        placeholder="Search certificate, student or course..."
+                    >
+
+                </label>
+
+
+                <select id="typeFilter">
+
+                    <option value="">All certificate types</option>
+
+                </select>
+
+
+                <select id="gradeFilter">
+
+                    <option value="">All grades</option>
+
+                </select>
+
+
+                <select id="sortFilter">
+
+                    <option value="date-desc">Latest issue date</option>
+
+                    <option value="date-asc">Oldest issue date</option>
+
+                    <option value="student-asc">Student A-Z</option>
+
+                    <option value="course-asc">Course A-Z</option>
+
+                </select>
+
+            </div>
+
+
+            <div id="alertBox" class="alert hidden" role="status"></div>
+
+
+            <!-- TABLE -->
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>CERTIFICATE</th>
+
+                            <th>STUDENT NAME</th>
+
+                            <th>COURSE</th>
+
+                            <th>TYPE</th>
+
+                            <th>ISSUE DATE</th>
+
+                            <th>GRADE</th>
+
+                            <th>ISSUED BY</th>
+
+                            <th>ACTIONS</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="certificateTableBody">
+
+                        <tr>
+                            <td colspan="8" class="empty">
+                                Loading certificates...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div class="table-bottom">
+
+                <span id="recordCount">
+                    Showing 0 certificates
+                </span>
+
+                <span>
+                    Live data from Spring Boot API
+                </span>
+
+            </div>
+
+        </section>
+
+
+        <footer>
+            CertiTrack <span>✦</span>
+            Digital Certificate Management System
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- ADD / EDIT MODAL -->
+
+<div class="modal-overlay hidden" id="modalOverlay">
+
+    <section class="modal" role="dialog" aria-modal="true">
+
+        <div class="modal-top">
+
+            <div>
+
+                <div class="section-kicker">
+                    CERTIFICATE INFORMATION
+                </div>
+
+                <h2 id="modalTitle">
+                    Issue a new certificate
+                </h2>
+
+                <p class="panel-sub">
+                    Enter the student's certificate details below.
+                </p>
+
+            </div>
+
+
+            <button type="button" class="close-button" id="closeBtn">
+                ×
+            </button>
+
+        </div>
+
+
+        <form id="certificateForm">
+
+            <input type="hidden" id="certificateId">
+
+
+            <div class="form-grid">
+
+
+                <label class="field">
+
+                    Certificate number <b>*</b>
+
+                    <input
+                        type="text"
+                        id="certificateNumber"
+                        maxlength="100"
+                        placeholder="e.g. CERT-2026-001"
+                        required
+                    >
+
+                </label>
+
+
+                <label class="field">
+
+                    Student name <b>*</b>
+
+                    <input
+                        type="text"
+                        id="studentName"
+                        maxlength="150"
+                        placeholder="Enter student name"
+                        required
+                    >
+
+                </label>
+
+
+                <label class="field">
+
+                    Course name <b>*</b>
+
+                    <input
+                        type="text"
+                        id="courseName"
+                        maxlength="150"
+                        placeholder="e.g. Java Full Stack"
+                        required
+                    >
+
+                </label>
+
+
+                <label class="field">
+
+                    Certificate type <b>*</b>
+
+                    <select id="certificateType" required>
+
+                        <option value="">Select type</option>
+
+                        <option>Course Completion</option>
+
+                        <option>Participation</option>
+
+                        <option>Achievement</option>
+
+                        <option>Internship</option>
+
+                        <option>Excellence</option>
+
+                        <option>Other</option>
+
+                    </select>
+
+                </label>
+
+
+                <label class="field">
+
+                    Issue date <b>*</b>
+
+                    <input
+                        type="date"
+                        id="issueDate"
+                        required
+                    >
+
+                </label>
+
+
+                <label class="field">
+
+                    Grade <b>*</b>
+
+                    <select id="grade" required>
+
+                        <option value="">Select grade</option>
+
+                        <option>A+</option>
+
+                        <option>A</option>
+
+                        <option>B+</option>
+
+                        <option>B</option>
+
+                        <option>C</option>
+
+                        <option>Pass</option>
+
+                        <option>Distinction</option>
+
+                    </select>
+
+                </label>
+
+
+                <label class="field full-width">
+
+                    Issued by <b>*</b>
+
+                    <input
+                        type="text"
+                        id="issuedBy"
+                        maxlength="150"
+                        placeholder="e.g. ABC Institute of Technology"
+                        required
+                    >
+
+                </label>
+
+
+            </div>
+
+
+            <div class="modal-actions">
+
+                <button type="button" class="button soft" id="cancelBtn">
+                    Cancel
+                </button>
+
+                <button type="submit" class="button primary" id="saveBtn">
+                    Save Certificate
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+
+<!-- VIEW CERTIFICATE MODAL -->
+
+<div class="modal-overlay hidden" id="viewOverlay">
+
+    <section class="modal view-modal">
+
+        <div class="modal-top">
+
+            <div>
+
+                <div class="section-kicker">
+                    CERTIFICATE DETAILS
+                </div>
+
+                <h2>🏆 Achievement Record</h2>
+
+                <p class="panel-sub">
+                    Complete digital certificate information.
+                </p>
+
+            </div>
+
+
+            <button type="button" class="close-button" id="closeViewBtn">
+                ×
+            </button>
+
+        </div>
+
+
+        <div id="viewDetails" class="view-details"></div>
+
+
+        <div class="modal-actions">
+
+            <button type="button" class="button soft" id="closeViewAction">
+                Close
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script src="script.js"></script>
+
+</body>
+
+</html>
